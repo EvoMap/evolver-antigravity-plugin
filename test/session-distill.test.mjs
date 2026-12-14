@@ -63,7 +63,7 @@ test('a list the model wrote as one numbered paragraph becomes steps', () => {
 
 test('a candidate is distilled on the session model and sent to the Proxy with its own cost', async () => {
   const { sent, proxyFetch } = recordingProxy();
-  const candidate = candidateOf({ prompt: 'add a retry', record: record(), model: MODEL, turn: 1 });
+  const candidate = candidateOf({ prompt: 'add a retry', record: record({ checks: [{ command: 'npm test', failed: false }] }), model: MODEL, turn: 1 });
   const runModel = fakeModel();
   const outcome = await distillCandidate({ proxyFetch, runModel, candidate, timeoutMs: 1_000 });
 
@@ -72,6 +72,8 @@ test('a candidate is distilled on the session model and sent to the Proxy with i
   assert.equal(sent[0].path, '/conversation/distill');
   assert.equal(sent[0].body.platform, 'antigravity');
   assert.equal(sent[0].body.trigger, 'session_end');
+  assert.equal(sent[0].body.model, 'gpt-test');
+  assert.deepEqual(sent[0].body.execution, { trace: [{ command: 'npm test', exit: 0, source: 'observed' }] });
   assert.deepEqual(sent[0].body.distill_usage, { inputTokens: 900, outputTokens: 120 });
   assert.equal((await distillCandidate({ proxyFetch, runModel, candidate: { ...candidate, model: null }, timeoutMs: 1_000 })).status, 'no_model');
   const missing = async () => { throw Object.assign(new Error('spawn agy ENOENT'), { code: 'ENOENT' }); };
@@ -84,7 +86,7 @@ test('a candidate is distilled on the session model and sent to the Proxy with i
 test('a candidate dropped or cancelled while the model answers is never sent, and a cancelled one without an answer is dropped', async (t) => {
   t.after(freshHome());
   const { sent, proxyFetch } = recordingProxy();
-  const candidate = candidateOf({ prompt: 'add a retry', record: record(), model: MODEL, turn: 1 });
+  const candidate = candidateOf({ prompt: 'add a retry', record: record({ checks: [{ command: 'npm test', failed: false }] }), model: MODEL, turn: 1 });
   rememberCandidate('s', candidate);
   assert.equal(isCurrentCandidate('s', candidate), true);
   rememberCandidate('s', { ...candidate, at: candidate.at + 1 });
@@ -105,7 +107,7 @@ test('a candidate dropped or cancelled while the model answers is never sent, an
 test('a correction that drops the candidate stops the distillation running in another process', async (t) => {
   t.after(freshHome());
   const { sent, proxyFetch } = recordingProxy();
-  const candidate = candidateOf({ prompt: 'add a retry', record: record(), model: MODEL, turn: 1 });
+  const candidate = candidateOf({ prompt: 'add a retry', record: record({ checks: [{ command: 'npm test', failed: false }] }), model: MODEL, turn: 1 });
   rememberCandidate('s', candidate);
   const runModel = fakeModel();
   let release;
