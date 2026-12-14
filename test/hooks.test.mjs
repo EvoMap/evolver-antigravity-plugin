@@ -370,7 +370,8 @@ test('when Antigravity exits, the candidate is distilled once by agy run headles
   assert.equal(body.user_prompt, 'add a retry to the uploader');
   assert.equal(body.final_answer, 'Retries added; npm test passes.');
   assert.deepEqual(body.strategy, ['Measure.', 'Back off.']);
-  assert.deepEqual(body.execution, { trace: [{ command: 'npm test', exit: 0 }] });
+  assert.equal(body.model, 'gemini-test');
+  assert.deepEqual(body.execution, { trace: [{ command: 'npm test', exit: 0, source: 'observed' }] });
   assert.equal(body.persist, true);
   assert.equal(body.publish, false);
   assert.equal(body.distill_usage.inputTokens, 900);
